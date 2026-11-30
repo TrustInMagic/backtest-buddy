@@ -420,7 +420,7 @@ export default function Home() {
             }),
           ]);
 
-          setSnapshotMessage('Full dashboard copied! Paste with Ctrl+V / ⌘V.');
+          setSnapshotMessage('Full dashboard copied!');
 
           return;
         } catch (clipboardError) {

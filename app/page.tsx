@@ -83,7 +83,6 @@ function pointsLabel(points: number) {
   return '0';
 }
 
-// Supports existing localStorage data from earlier versions.
 function readDashboard(value: unknown): PersistedDashboard | null {
   if (!value || typeof value !== 'object') return null;
 
@@ -168,15 +167,16 @@ export default function Home() {
   const [activeRedFlags, setActiveRedFlags] = useState<string[]>([]);
   const [isHydrated, setIsHydrated] = useState(false);
 
-  // Trade thesis fields.
+  // Trade thesis.
   const [tradeThesis, setTradeThesis] = useState('');
   const [tradeDirection, setTradeDirection] = useState<TradeDirection>('');
   const [tradeTarget, setTradeTarget] = useState('');
   const [environment, setEnvironment] = useState<Environment>('Neutral');
+
   const [isThesisConfirmed, setIsThesisConfirmed] = useState(false);
 
+  // Snapshot.
   const dashboardRef = useRef<HTMLDivElement>(null);
-
   const [isSnapshotting, setIsSnapshotting] = useState(false);
   const [snapshotMessage, setSnapshotMessage] = useState('');
 
@@ -249,7 +249,7 @@ export default function Home() {
     tradeThesis,
   ]);
 
-  // Calculate the directional score.
+  // Calculate directional score.
   const totalScore = useMemo(
     () =>
       directionalItems.reduce(
@@ -273,13 +273,14 @@ export default function Home() {
 
   const activeRedFlagCount = activeRedFlagItems.length;
 
-  // Check whether the trade thesis has all required information.
+  // Determine whether the thesis contains all required information.
   const canConfirmThesis =
     tradeThesis.trim().length > 0 &&
     tradeDirection !== '' &&
     tradeTarget.trim().length > 0 &&
     environment !== 'Neutral';
 
+  // Thesis field updates.
   function updateTradeThesis(value: string) {
     setTradeThesis(value);
     setIsThesisConfirmed(false);
@@ -300,6 +301,7 @@ export default function Home() {
     setIsThesisConfirmed(false);
   }
 
+  // Confirm the thesis.
   function confirmTradeThesis(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
@@ -308,79 +310,63 @@ export default function Home() {
     setIsThesisConfirmed(true);
   }
 
-  // Capture the complete dashboard, including the Trade Thesis section.
+  // Unlock the thesis for review.
+  // This action is completely independent of form submission.
+  function reviewTradeThesis() {
+    setIsThesisConfirmed(false);
+    setSnapshotMessage('');
+  }
+
+  // Capture the complete dashboard using html2canvas.
   async function copySnapshot() {
     const dashboard = dashboardRef.current;
 
-    // Capture the OUTER application container.
-    const captureRoot = dashboard?.closest<HTMLElement>('.bt-app');
-
-    if (!captureRoot || isSnapshotting) return;
+    if (!dashboard || isSnapshotting) return;
 
     setIsSnapshotting(true);
     setSnapshotMessage('');
 
     try {
-      // Wait for fonts to finish loading.
       await document.fonts.ready;
 
-      // Wait for the browser to finish the current layout.
       await new Promise<void>((resolve) => {
         requestAnimationFrame(() => {
           requestAnimationFrame(() => resolve());
         });
       });
 
-      // Dynamically load html2canvas.
       const html2canvas = (await import('html2canvas')).default;
 
-      // Calculate the actual full dashboard dimensions.
       const width = Math.ceil(
         Math.max(
-          captureRoot.scrollWidth,
-          captureRoot.offsetWidth,
-          captureRoot.getBoundingClientRect().width,
+          dashboard.scrollWidth,
+          dashboard.offsetWidth,
+          dashboard.getBoundingClientRect().width,
         ),
       );
 
       const height = Math.ceil(
         Math.max(
-          captureRoot.scrollHeight,
-          captureRoot.offsetHeight,
-          captureRoot.getBoundingClientRect().height,
+          dashboard.scrollHeight,
+          dashboard.offsetHeight,
+          dashboard.getBoundingClientRect().height,
         ),
       );
 
-      console.log('Full dashboard snapshot:', {
-        width,
-        height,
-      });
-
-      // Render the complete dashboard.
-      const canvas = await html2canvas(captureRoot, {
+      const canvas = await html2canvas(dashboard, {
         backgroundColor: '#080b12',
-
-        // High-resolution output.
         scale: 2,
-
-        // IMPORTANT: Render the full content, not just the viewport.
         width,
         height,
-
-        // Expand html2canvas's virtual browser window.
         windowWidth: width,
         windowHeight: height,
-
-        // Start from the top-left corner.
         x: 0,
         y: 0,
         scrollX: 0,
         scrollY: 0,
-
         useCORS: true,
         logging: false,
 
-        // Remove interface elements that shouldn't appear.
         ignoreElements: (element) => {
           const htmlElement = element as HTMLElement;
 
@@ -395,12 +381,6 @@ export default function Home() {
         throw new Error('The generated snapshot is empty.');
       }
 
-      console.log('Generated image dimensions:', {
-        width: canvas.width,
-        height: canvas.height,
-      });
-
-      // Convert canvas into a PNG blob.
       const blob = await new Promise<Blob>((resolve, reject) => {
         canvas.toBlob((result) => {
           if (result) {
@@ -415,12 +395,10 @@ export default function Home() {
       if (typeof ClipboardItem !== 'undefined' && navigator.clipboard?.write) {
         try {
           await navigator.clipboard.write([
-            new ClipboardItem({
-              'image/png': blob,
-            }),
+            new ClipboardItem({ 'image/png': blob }),
           ]);
 
-          setSnapshotMessage('Full dashboard copied!');
+          setSnapshotMessage('Full dashboard copied! Paste with Ctrl+V / ⌘V.');
 
           return;
         } catch (clipboardError) {
@@ -431,7 +409,7 @@ export default function Home() {
         }
       }
 
-      // Fallback: download the image.
+      // Fallback: download PNG.
       const imageUrl = URL.createObjectURL(blob);
       const link = document.createElement('a');
 
@@ -444,14 +422,11 @@ export default function Home() {
       link.click();
       link.remove();
 
-      setTimeout(() => {
-        URL.revokeObjectURL(imageUrl);
-      }, 2000);
+      window.setTimeout(() => URL.revokeObjectURL(imageUrl), 2000);
 
       setSnapshotMessage('Full dashboard downloaded as PNG.');
     } catch (error) {
-      console.error('Snapshot error:', error);
-
+      console.error('Snapshot generation failed:', error);
       setSnapshotMessage('Snapshot failed. Check the browser console.');
     } finally {
       setIsSnapshotting(false);
@@ -473,7 +448,7 @@ export default function Home() {
     );
   }
 
-  // Reset the current trade, including the thesis, but keep custom lists.
+  // Reset the current trade without deleting customized lists.
   function startNewTrade() {
     setDirectionStates({});
     setActiveRedFlags([]);
@@ -587,7 +562,7 @@ export default function Home() {
               <strong>
                 TRADE<span>LAB</span>
               </strong>
-              <small>BACKTEST WORKSPACE</small>
+              <small>TRADE WORKSPACE</small>
             </span>
           </a>
 
@@ -644,7 +619,7 @@ export default function Home() {
         <section className='bt-page-heading' id='top'>
           <div>
             <div className='bt-eyebrow'>
-              <span /> TRADE REVIEW / LIVE CHECKLIST
+              <span /> LIVE CHECKLIST
             </div>
 
             <h1>
@@ -758,7 +733,7 @@ export default function Home() {
             <div className='bt-active-flags'>
               <div className='bt-active-flags-heading'>
                 <span className='bt-active-flags-icon'>⚑</span>
-                ACTIVE CONDITIONS
+                RED FLAGS ON
               </div>
 
               {activeRedFlagItems.length > 0 ? (
@@ -964,14 +939,6 @@ export default function Home() {
               0 · Short = −1 · Short+ = −2
             </span>
           </div>
-
-          <button
-            type='button'
-            className='bt-text-button'
-            onClick={startNewTrade}
-          >
-            Reset current trade <span>↗</span>
-          </button>
         </footer>
 
         {/* TRADE THESIS */}
@@ -1011,7 +978,18 @@ export default function Home() {
             </span>
           </div>
 
-          <form className='bt-thesis-form' onSubmit={confirmTradeThesis}>
+          {/* 
+            IMPORTANT:
+            The key forces React to create a fresh form whenever
+            the thesis changes between locked and editable modes.
+          */}
+          <form
+            key={isThesisConfirmed ? 'locked-thesis' : 'editable-thesis'}
+            id='trade-thesis-form'
+            className='bt-thesis-form'
+            onSubmit={confirmTradeThesis}
+          >
+            {/* THESIS TEXT */}
             <div className='bt-thesis-field bt-thesis-narrative'>
               <label htmlFor='trade-thesis'>
                 TRADE THESIS <span className='bt-required-star'>*</span>
@@ -1024,6 +1002,7 @@ export default function Home() {
                 placeholder='Explain why you are considering this trade. What is the setup, what confirms your idea, and what would invalidate it?'
                 rows={4}
                 required
+                disabled={isThesisConfirmed}
               />
 
               <span className='bt-field-help'>
@@ -1034,10 +1013,10 @@ export default function Home() {
 
             <div className='bt-thesis-fields'>
               {/* DIRECTION */}
-              <fieldset className='bt-thesis-field'>
-                <legend>
+              <div className='bt-thesis-field'>
+                <div className='bt-thesis-label'>
                   Direction <span className='bt-required-star'>*</span>
-                </legend>
+                </div>
 
                 <div className='bt-choice-group bt-direction-choice'>
                   {(['Long', 'Short'] as const).map((direction) => (
@@ -1057,17 +1036,20 @@ export default function Home() {
                         )
                       }
                       aria-pressed={tradeDirection === direction}
+                      disabled={isThesisConfirmed}
                     >
                       <span>{direction === 'Long' ? '↗' : '↘'}</span>
                       {direction}
                     </button>
                   ))}
                 </div>
-              </fieldset>
+
+                <span className='bt-field-help'>Choose Long or Short.</span>
+              </div>
 
               {/* TARGET */}
               <div className='bt-thesis-field'>
-                <label htmlFor='trade-target'>
+                <label className='bt-thesis-label' htmlFor='trade-target'>
                   Target <span className='bt-required-star'>*</span>
                 </label>
 
@@ -1077,8 +1059,9 @@ export default function Home() {
                   inputMode='decimal'
                   value={tradeTarget}
                   onChange={(event) => updateTradeTarget(event.target.value)}
-                  placeholder='e.g. 1.0850 or ADR high'
+                  placeholder='e.g. D2 Low or ADR high'
                   required
+                  disabled={isThesisConfirmed}
                 />
 
                 <span className='bt-field-help'>
@@ -1087,10 +1070,10 @@ export default function Home() {
               </div>
 
               {/* ENVIRONMENT */}
-              <fieldset className='bt-thesis-field'>
-                <legend>
+              <div className='bt-thesis-field'>
+                <div className='bt-thesis-label'>
                   Environment <span className='bt-required-star'>*</span>
-                </legend>
+                </div>
 
                 <div className='bt-choice-group bt-environment-choice'>
                   {(['Neutral', 'Trumpet', 'Trend'] as const).map((value) => (
@@ -1102,6 +1085,7 @@ export default function Home() {
                       }`}
                       onClick={() => updateEnvironment(value)}
                       aria-pressed={environment === value}
+                      disabled={isThesisConfirmed}
                     >
                       {value}
                     </button>
@@ -1111,42 +1095,53 @@ export default function Home() {
                 <span className='bt-field-help'>
                   Select Trumpet or Trend. Neutral is the default.
                 </span>
-              </fieldset>
-            </div>
-
-            <div className='bt-thesis-footer'>
-              <div className='bt-thesis-guidance'>
-                {isThesisConfirmed ? (
-                  <span className='bt-confirmed-message'>
-                    <span>✓</span> Your trade thesis is confirmed and saved.
-                  </span>
-                ) : (
-                  <span>
-                    Complete all four fields and select an environment to
-                    confirm your thesis.
-                  </span>
-                )}
               </div>
-
-              <button
-                type='submit'
-                className={`bt-button bt-thesis-submit ${
-                  isThesisConfirmed ? 'is-confirmed' : ''
-                }`}
-                disabled={!canConfirmThesis}
-              >
-                {isThesisConfirmed ? (
-                  <>
-                    <span>✓</span> Thesis confirmed
-                  </>
-                ) : (
-                  <>
-                    Confirm thesis <span>↗</span>
-                  </>
-                )}
-              </button>
             </div>
           </form>
+
+          {/*
+            IMPORTANT:
+            The footer and Unlock button are OUTSIDE the form.
+            Unlock therefore cannot submit the form.
+          */}
+          <div className='bt-thesis-footer'>
+            <div className='bt-thesis-guidance'>
+              {isThesisConfirmed ? (
+                <span className='bt-confirmed-message'>
+                  <span>✓</span>
+                  Your trade thesis is confirmed and locked.
+                </span>
+              ) : (
+                <span>
+                  Complete all four fields and select an environment to confirm
+                  your thesis.
+                </span>
+              )}
+            </div>
+
+            {isThesisConfirmed ? (
+              <button
+                type='button'
+                className='bt-button bt-thesis-submit is-confirmed'
+                onClick={(event) => {
+                  event.preventDefault();
+                  event.stopPropagation();
+                  reviewTradeThesis();
+                }}
+              >
+                <span>✎</span> Unlock Thesis
+              </button>
+            ) : (
+              <button
+                type='submit'
+                form='trade-thesis-form'
+                className='bt-button bt-thesis-submit'
+                disabled={!canConfirmThesis}
+              >
+                Confirm thesis <span>↗</span>
+              </button>
+            )}
+          </div>
         </section>
       </div>
 
@@ -1190,7 +1185,7 @@ export default function Home() {
             </div>
 
             <div className='bt-manager-columns'>
-              {/* MANAGE RED FLAGS */}
+              {/* RED FLAG MANAGER */}
               <section className='bt-manager-section'>
                 <div className='bt-manager-section-heading'>
                   <div className='bt-panel-icon red-icon'>!</div>
@@ -1273,7 +1268,7 @@ export default function Home() {
                 </form>
               </section>
 
-              {/* MANAGE DIRECTIONAL FACTORS */}
+              {/* DIRECTIONAL MANAGER */}
               <section className='bt-manager-section'>
                 <div className='bt-manager-section-heading'>
                   <div className='bt-panel-icon direction-icon'>↗</div>

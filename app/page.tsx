@@ -7,6 +7,8 @@ import './backtest-dashboard.css';
 
 type DirectionState = 'Long+' | 'Long' | 'Neutral' | 'Short' | 'Short+';
 type ListKind = 'redFlag' | 'directional';
+type TradeDirection = 'Long' | 'Short' | '';
+type Environment = 'Neutral' | 'Trumpet' | 'Trend';
 
 type ListItem = {
   id: string;
@@ -18,6 +20,11 @@ type PersistedDashboard = {
   directionalItems: ListItem[];
   directionStates: Record<string, DirectionState>;
   activeRedFlags: string[];
+  tradeThesis: string;
+  tradeDirection: TradeDirection;
+  tradeTarget: string;
+  environment: Environment;
+  isThesisConfirmed: boolean;
 };
 
 type EditingItem = {
@@ -71,6 +78,13 @@ function isDirectionState(value: unknown): value is DirectionState {
   return typeof value === 'string' && STATES.includes(value as DirectionState);
 }
 
+function pointsLabel(points: number) {
+  if (points > 0) return `+${points}`;
+  if (points < 0) return `−${Math.abs(points)}`;
+  return '0';
+}
+
+// Supports existing localStorage data from earlier versions.
 function readDashboard(value: unknown): PersistedDashboard | null {
   if (!value || typeof value !== 'object') return null;
 
@@ -104,18 +118,40 @@ function readDashboard(value: unknown): PersistedDashboard | null {
     ? data.activeRedFlags.filter((id): id is string => typeof id === 'string')
     : [];
 
+  const tradeThesis =
+    typeof data.tradeThesis === 'string' ? data.tradeThesis : '';
+
+  const tradeTarget =
+    typeof data.tradeTarget === 'string' ? data.tradeTarget : '';
+
+  const tradeDirection: TradeDirection =
+    data.tradeDirection === 'Long' || data.tradeDirection === 'Short'
+      ? data.tradeDirection
+      : '';
+
+  const environment: Environment =
+    data.environment === 'Trumpet' || data.environment === 'Trend'
+      ? data.environment
+      : 'Neutral';
+
+  const isThesisConfirmed =
+    data.isThesisConfirmed === true &&
+    tradeThesis.trim().length > 0 &&
+    tradeTarget.trim().length > 0 &&
+    tradeDirection !== '' &&
+    environment !== 'Neutral';
+
   return {
     redFlagItems: data.redFlagItems,
     directionalItems: data.directionalItems,
     directionStates,
     activeRedFlags,
+    tradeThesis,
+    tradeDirection,
+    tradeTarget,
+    environment,
+    isThesisConfirmed,
   };
-}
-
-function pointsLabel(points: number) {
-  if (points > 0) return `+${points}`;
-  if (points < 0) return `−${Math.abs(points)}`;
-  return '0';
 }
 
 export default function Home() {
@@ -133,15 +169,22 @@ export default function Home() {
   const [activeRedFlags, setActiveRedFlags] = useState<string[]>([]);
   const [isHydrated, setIsHydrated] = useState(false);
 
+  // Trade thesis fields.
+  const [tradeThesis, setTradeThesis] = useState('');
+  const [tradeDirection, setTradeDirection] = useState<TradeDirection>('');
+  const [tradeTarget, setTradeTarget] = useState('');
+  const [environment, setEnvironment] = useState<Environment>('Neutral');
+  const [isThesisConfirmed, setIsThesisConfirmed] = useState(false);
+
   const dashboardRef = useRef<HTMLDivElement>(null);
 
   const [isSnapshotting, setIsSnapshotting] = useState(false);
   const [snapshotMessage, setSnapshotMessage] = useState('');
 
+  // List manager.
   const [isManagerOpen, setIsManagerOpen] = useState(false);
   const [newRedFlagName, setNewRedFlagName] = useState('');
   const [newDirectionalName, setNewDirectionalName] = useState('');
-
   const [editingItem, setEditingItem] = useState<EditingItem | null>(null);
   const [editName, setEditName] = useState('');
 
@@ -158,6 +201,12 @@ export default function Home() {
           setDirectionalItems(parsed.directionalItems);
           setDirectionStates(parsed.directionStates);
           setActiveRedFlags(parsed.activeRedFlags);
+
+          setTradeThesis(parsed.tradeThesis);
+          setTradeDirection(parsed.tradeDirection);
+          setTradeTarget(parsed.tradeTarget);
+          setEnvironment(parsed.environment);
+          setIsThesisConfirmed(parsed.isThesisConfirmed);
         }
       }
     } catch (error) {
@@ -176,6 +225,11 @@ export default function Home() {
       directionalItems,
       directionStates,
       activeRedFlags,
+      tradeThesis,
+      tradeDirection,
+      tradeTarget,
+      environment,
+      isThesisConfirmed,
     };
 
     try {
@@ -187,8 +241,13 @@ export default function Home() {
     activeRedFlags,
     directionalItems,
     directionStates,
+    environment,
     isHydrated,
+    isThesisConfirmed,
     redFlagItems,
+    tradeDirection,
+    tradeTarget,
+    tradeThesis,
   ]);
 
   // Calculate the directional score.
@@ -209,12 +268,48 @@ export default function Home() {
 
   const bias = totalScore > 0 ? 'Long' : totalScore < 0 ? 'Short' : 'Neutral';
 
-  const activeRedFlagCount = activeRedFlags.filter((id) =>
-    redFlagItems.some((item) => item.id === id),
-  ).length;
+  const activeRedFlagItems = redFlagItems.filter((item) =>
+    activeRedFlags.includes(item.id),
+  );
 
-  // Capture dashboard and copy PNG to clipboard.
-  // Downloads the PNG if clipboard access is unavailable.
+  const activeRedFlagCount = activeRedFlagItems.length;
+
+  // Check whether the trade thesis has all required information.
+  const canConfirmThesis =
+    tradeThesis.trim().length > 0 &&
+    tradeDirection !== '' &&
+    tradeTarget.trim().length > 0 &&
+    environment !== 'Neutral';
+
+  function updateTradeThesis(value: string) {
+    setTradeThesis(value);
+    setIsThesisConfirmed(false);
+  }
+
+  function updateTradeDirection(value: TradeDirection) {
+    setTradeDirection(value);
+    setIsThesisConfirmed(false);
+  }
+
+  function updateTradeTarget(value: string) {
+    setTradeTarget(value);
+    setIsThesisConfirmed(false);
+  }
+
+  function updateEnvironment(value: Environment) {
+    setEnvironment(value);
+    setIsThesisConfirmed(false);
+  }
+
+  function confirmTradeThesis(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    if (!canConfirmThesis) return;
+
+    setIsThesisConfirmed(true);
+  }
+
+  // Capture the complete dashboard, including the Trade Thesis section.
   async function copySnapshot() {
     const dashboard = dashboardRef.current;
 
@@ -224,56 +319,91 @@ export default function Home() {
     setSnapshotMessage('');
 
     try {
+      await document.fonts.ready;
+
+      const rect = dashboard.getBoundingClientRect();
+
+      const captureWidth = Math.ceil(
+        Math.max(dashboard.scrollWidth, dashboard.offsetWidth, rect.width),
+      );
+
+      const captureHeight = Math.ceil(
+        Math.max(dashboard.scrollHeight, dashboard.offsetHeight, rect.height),
+      );
+
       const blob = await toBlob(dashboard, {
         cacheBust: true,
         pixelRatio: 2,
+        skipAutoScale: true,
+        width: captureWidth,
+        height: captureHeight,
         backgroundColor: '#080b12',
-        filter: (node) =>
-          !(
-            node instanceof HTMLElement &&
-            node.dataset.snapshotIgnore === 'true'
-          ),
+
+        style: {
+          width: `${captureWidth}px`,
+          minWidth: `${captureWidth}px`,
+          maxWidth: 'none',
+          height: `${captureHeight}px`,
+          overflow: 'visible',
+          transform: 'none',
+        },
+
+        filter: (node) => {
+          if (!(node instanceof HTMLElement)) return true;
+
+          if (node.dataset.snapshotIgnore === 'true') {
+            return false;
+          }
+
+          if (node.classList.contains('bt-modal-backdrop')) {
+            return false;
+          }
+
+          return true;
+        },
       });
 
       if (!blob) {
-        throw new Error('The dashboard image could not be created.');
+        throw new Error('Could not generate the dashboard image.');
       }
 
+      // Try copying the PNG directly to the clipboard.
       if (typeof ClipboardItem !== 'undefined' && navigator.clipboard?.write) {
         try {
           await navigator.clipboard.write([
             new ClipboardItem({ 'image/png': blob }),
           ]);
 
-          setSnapshotMessage('Snapshot copied — paste with Ctrl+V / ⌘V.');
+          setSnapshotMessage('Full dashboard copied! Paste with Ctrl+V / ⌘V.');
+
           return;
         } catch (clipboardError) {
           console.warn(
-            'Image clipboard access failed; downloading the PNG instead.',
+            'Clipboard unavailable. Downloading PNG instead.',
             clipboardError,
           );
         }
       }
 
-      // Fallback: download the PNG.
+      // Download the PNG if clipboard access is unavailable.
       const imageUrl = URL.createObjectURL(blob);
-      const downloadLink = document.createElement('a');
+      const link = document.createElement('a');
 
-      downloadLink.href = imageUrl;
-      downloadLink.download = `tradelab-snapshot-${new Date()
+      link.href = imageUrl;
+      link.download = `tradelab-full-snapshot-${new Date()
         .toISOString()
         .slice(0, 10)}.png`;
 
-      document.body.appendChild(downloadLink);
-      downloadLink.click();
-      downloadLink.remove();
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
 
       window.setTimeout(() => URL.revokeObjectURL(imageUrl), 1000);
 
-      setSnapshotMessage('Clipboard unavailable — PNG downloaded instead.');
+      setSnapshotMessage('Full dashboard downloaded as PNG.');
     } catch (error) {
-      console.error('Could not create the dashboard snapshot.', error);
-      setSnapshotMessage('Snapshot failed. Please try again.');
+      console.error('Snapshot generation failed:', error);
+      setSnapshotMessage('Snapshot failed. Check the browser console.');
     } finally {
       setIsSnapshotting(false);
     }
@@ -294,10 +424,17 @@ export default function Home() {
     );
   }
 
-  // Reset the current trade without deleting custom lists.
+  // Reset the current trade, including the thesis, but keep custom lists.
   function startNewTrade() {
     setDirectionStates({});
     setActiveRedFlags([]);
+
+    setTradeThesis('');
+    setTradeDirection('');
+    setTradeTarget('');
+    setEnvironment('Neutral');
+    setIsThesisConfirmed(false);
+
     setIsManagerOpen(false);
   }
 
@@ -386,6 +523,7 @@ export default function Home() {
   return (
     <main className='bt-app'>
       <div className='bt-shell' ref={dashboardRef}>
+        {/* TOP BAR */}
         <header className='bt-topbar'>
           <a
             className='bt-brand'
@@ -405,6 +543,13 @@ export default function Home() {
           </a>
 
           <div className='bt-top-actions'>
+            <span className='bt-save-status'>
+              <span
+                className={`bt-status-dot ${isHydrated ? 'is-ready' : ''}`}
+              />
+              {isHydrated ? 'Saved locally' : 'Loading workspace'}
+            </span>
+
             {snapshotMessage && (
               <span
                 className='bt-snapshot-status'
@@ -415,12 +560,6 @@ export default function Home() {
               </span>
             )}
 
-            <span className='bt-save-status'>
-              <span
-                className={`bt-status-dot ${isHydrated ? 'is-ready' : ''}`}
-              />
-              {isHydrated ? 'Saved locally' : 'Loading workspace'}
-            </span>
             <button
               type='button'
               className='bt-button bt-button-quiet bt-snapshot-button'
@@ -431,6 +570,7 @@ export default function Home() {
               <span className='bt-button-symbol'>▧</span>
               {isSnapshotting ? 'Creating...' : 'Copy snapshot'}
             </button>
+
             <button
               type='button'
               className='bt-button bt-button-quiet'
@@ -451,6 +591,7 @@ export default function Home() {
           </div>
         </header>
 
+        {/* PAGE HEADING */}
         <section className='bt-page-heading' id='top'>
           <div>
             <div className='bt-eyebrow'>
@@ -476,6 +617,7 @@ export default function Home() {
           </div>
         </section>
 
+        {/* DIRECTIONAL SCORE CARD */}
         <section className='bt-score-card' aria-label='Directional score'>
           <div className='bt-score-main'>
             <div className='bt-section-kicker'>
@@ -538,27 +680,50 @@ export default function Home() {
 
           <div className='bt-score-divider' />
 
+          {/* RIGHT SIDE: SCORE STATS AND ACTIVE RED FLAGS */}
           <div className='bt-score-side'>
-            <div className='bt-side-stat'>
-              <span className='bt-stat-icon violet'>∑</span>
+            <div className='bt-side-stats'>
+              <div className='bt-side-stat'>
+                <span className='bt-stat-icon violet'>∑</span>
 
-              <div>
-                <small>NET SCORE</small>
-                <strong>
-                  {pointsLabel(totalScore)} <em>/ {maxScore}</em>
-                </strong>
+                <div>
+                  <small>NET SCORE</small>
+                  <strong>
+                    {pointsLabel(totalScore)} <em>/ {maxScore}</em>
+                  </strong>
+                </div>
+              </div>
+
+              <div className='bt-side-stat'>
+                <span className='bt-stat-icon amber'>!</span>
+
+                <div>
+                  <small>ACTIVE RED FLAGS</small>
+                  <strong>
+                    {activeRedFlagCount} <em>/ {redFlagItems.length}</em>
+                  </strong>
+                </div>
               </div>
             </div>
 
-            <div className='bt-side-stat'>
-              <span className='bt-stat-icon amber'>!</span>
-
-              <div>
-                <small>ACTIVE RED FLAGS</small>
-                <strong>
-                  {activeRedFlagCount} <em>/ {redFlagItems.length}</em>
-                </strong>
+            <div className='bt-active-flags'>
+              <div className='bt-active-flags-heading'>
+                <span className='bt-active-flags-icon'>⚑</span>
+                ACTIVE CONDITIONS
               </div>
+
+              {activeRedFlagItems.length > 0 ? (
+                <div className='bt-active-flag-list'>
+                  {activeRedFlagItems.map((item) => (
+                    <div className='bt-active-flag' key={item.id}>
+                      <span className='bt-flag-glyph'>⚑</span>
+                      <span>{item.name}</span>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className='bt-no-active-flags'>No active red flags</div>
+              )}
             </div>
 
             <div className='bt-score-note'>
@@ -568,7 +733,9 @@ export default function Home() {
           </div>
         </section>
 
+        {/* MAIN CHECKLISTS */}
         <div className='bt-content-grid'>
+          {/* DIRECTIONAL LIST */}
           <section className='bt-panel bt-direction-panel'>
             <div className='bt-panel-heading'>
               <div className='bt-panel-title-wrap'>
@@ -670,6 +837,7 @@ export default function Home() {
             </div>
           </section>
 
+          {/* RED FLAGS LIST */}
           <section className='bt-panel bt-red-panel'>
             <div className='bt-panel-heading'>
               <div className='bt-panel-title-wrap'>
@@ -737,6 +905,7 @@ export default function Home() {
           </section>
         </div>
 
+        {/* SCORING MODEL FOOTER */}
         <footer className='bt-bottom-bar'>
           <div className='bt-method-note'>
             <span className='bt-method-icon'>⌁</span>
@@ -755,8 +924,184 @@ export default function Home() {
             Reset current trade <span>↗</span>
           </button>
         </footer>
+
+        {/* TRADE THESIS */}
+        <section className='bt-panel bt-thesis-panel'>
+          <div className='bt-panel-heading bt-thesis-heading'>
+            <div className='bt-panel-title-wrap'>
+              <div className='bt-panel-icon thesis-icon'>✎</div>
+
+              <div>
+                <div className='bt-panel-title-line'>
+                  <h2>Trade Thesis</h2>
+                  <span className='bt-required-tag'>REQUIRED BEFORE TRADE</span>
+                </div>
+
+                <p>
+                  Define your reasoning, direction, target and market
+                  environment before committing to a trade.
+                </p>
+              </div>
+            </div>
+
+            <span
+              className={`bt-thesis-status ${
+                isThesisConfirmed
+                  ? 'is-confirmed'
+                  : canConfirmThesis
+                    ? 'is-ready'
+                    : 'is-incomplete'
+              }`}
+            >
+              <i />
+              {isThesisConfirmed
+                ? 'THESIS CONFIRMED'
+                : canConfirmThesis
+                  ? 'READY TO CONFIRM'
+                  : 'INCOMPLETE'}
+            </span>
+          </div>
+
+          <form className='bt-thesis-form' onSubmit={confirmTradeThesis}>
+            <div className='bt-thesis-field bt-thesis-narrative'>
+              <label htmlFor='trade-thesis'>
+                TRADE THESIS <span className='bt-required-star'>*</span>
+              </label>
+
+              <textarea
+                id='trade-thesis'
+                value={tradeThesis}
+                onChange={(event) => updateTradeThesis(event.target.value)}
+                placeholder='Explain why you are considering this trade. What is the setup, what confirms your idea, and what would invalidate it?'
+                rows={4}
+                required
+              />
+
+              <span className='bt-field-help'>
+                Write your reasoning before taking the trade. This will be saved
+                with your current backtest.
+              </span>
+            </div>
+
+            <div className='bt-thesis-fields'>
+              {/* DIRECTION */}
+              <fieldset className='bt-thesis-field'>
+                <legend>
+                  Direction <span className='bt-required-star'>*</span>
+                </legend>
+
+                <div className='bt-choice-group bt-direction-choice'>
+                  {(['Long', 'Short'] as const).map((direction) => (
+                    <button
+                      type='button'
+                      key={direction}
+                      className={`bt-choice-button ${
+                        tradeDirection === direction
+                          ? direction === 'Long'
+                            ? 'is-long'
+                            : 'is-short'
+                          : ''
+                      }`}
+                      onClick={() =>
+                        updateTradeDirection(
+                          tradeDirection === direction ? '' : direction,
+                        )
+                      }
+                      aria-pressed={tradeDirection === direction}
+                    >
+                      <span>{direction === 'Long' ? '↗' : '↘'}</span>
+                      {direction}
+                    </button>
+                  ))}
+                </div>
+              </fieldset>
+
+              {/* TARGET */}
+              <div className='bt-thesis-field'>
+                <label htmlFor='trade-target'>
+                  Target <span className='bt-required-star'>*</span>
+                </label>
+
+                <input
+                  id='trade-target'
+                  type='text'
+                  inputMode='decimal'
+                  value={tradeTarget}
+                  onChange={(event) => updateTradeTarget(event.target.value)}
+                  placeholder='e.g. 1.0850 or ADR high'
+                  required
+                />
+
+                <span className='bt-field-help'>
+                  Enter your intended price or target level.
+                </span>
+              </div>
+
+              {/* ENVIRONMENT */}
+              <fieldset className='bt-thesis-field'>
+                <legend>
+                  Environment <span className='bt-required-star'>*</span>
+                </legend>
+
+                <div className='bt-choice-group bt-environment-choice'>
+                  {(['Neutral', 'Trumpet', 'Trend'] as const).map((value) => (
+                    <button
+                      type='button'
+                      key={value}
+                      className={`bt-choice-button environment-${value.toLowerCase()} ${
+                        environment === value ? 'is-selected' : ''
+                      }`}
+                      onClick={() => updateEnvironment(value)}
+                      aria-pressed={environment === value}
+                    >
+                      {value}
+                    </button>
+                  ))}
+                </div>
+
+                <span className='bt-field-help'>
+                  Select Trumpet or Trend. Neutral is the default.
+                </span>
+              </fieldset>
+            </div>
+
+            <div className='bt-thesis-footer'>
+              <div className='bt-thesis-guidance'>
+                {isThesisConfirmed ? (
+                  <span className='bt-confirmed-message'>
+                    <span>✓</span> Your trade thesis is confirmed and saved.
+                  </span>
+                ) : (
+                  <span>
+                    Complete all four fields and select an environment to
+                    confirm your thesis.
+                  </span>
+                )}
+              </div>
+
+              <button
+                type='submit'
+                className={`bt-button bt-thesis-submit ${
+                  isThesisConfirmed ? 'is-confirmed' : ''
+                }`}
+                disabled={!canConfirmThesis}
+              >
+                {isThesisConfirmed ? (
+                  <>
+                    <span>✓</span> Thesis confirmed
+                  </>
+                ) : (
+                  <>
+                    Confirm thesis <span>↗</span>
+                  </>
+                )}
+              </button>
+            </div>
+          </form>
+        </section>
       </div>
 
+      {/* LIST MANAGER MODAL */}
       {isManagerOpen && (
         <div
           className='bt-modal-backdrop'
@@ -796,6 +1141,7 @@ export default function Home() {
             </div>
 
             <div className='bt-manager-columns'>
+              {/* MANAGE RED FLAGS */}
               <section className='bt-manager-section'>
                 <div className='bt-manager-section-heading'>
                   <div className='bt-panel-icon red-icon'>!</div>
@@ -878,6 +1224,7 @@ export default function Home() {
                 </form>
               </section>
 
+              {/* MANAGE DIRECTIONAL FACTORS */}
               <section className='bt-manager-section'>
                 <div className='bt-manager-section-heading'>
                   <div className='bt-panel-icon direction-icon'>↗</div>

@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
-import { toBlob } from 'html-to-image';
 import './backtest-dashboard.css';
 
 type DirectionState = 'Long+' | 'Long' | 'Neutral' | 'Short' | 'Short+';
@@ -313,65 +312,112 @@ export default function Home() {
   async function copySnapshot() {
     const dashboard = dashboardRef.current;
 
-    if (!dashboard || isSnapshotting) return;
+    // Capture the OUTER application container.
+    const captureRoot = dashboard?.closest<HTMLElement>('.bt-app');
+
+    if (!captureRoot || isSnapshotting) return;
 
     setIsSnapshotting(true);
     setSnapshotMessage('');
 
     try {
+      // Wait for fonts to finish loading.
       await document.fonts.ready;
 
-      const rect = dashboard.getBoundingClientRect();
+      // Wait for the browser to finish the current layout.
+      await new Promise<void>((resolve) => {
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => resolve());
+        });
+      });
 
-      const captureWidth = Math.ceil(
-        Math.max(dashboard.scrollWidth, dashboard.offsetWidth, rect.width),
+      // Dynamically load html2canvas.
+      const html2canvas = (await import('html2canvas')).default;
+
+      // Calculate the actual full dashboard dimensions.
+      const width = Math.ceil(
+        Math.max(
+          captureRoot.scrollWidth,
+          captureRoot.offsetWidth,
+          captureRoot.getBoundingClientRect().width,
+        ),
       );
 
-      const captureHeight = Math.ceil(
-        Math.max(dashboard.scrollHeight, dashboard.offsetHeight, rect.height),
+      const height = Math.ceil(
+        Math.max(
+          captureRoot.scrollHeight,
+          captureRoot.offsetHeight,
+          captureRoot.getBoundingClientRect().height,
+        ),
       );
 
-      const blob = await toBlob(dashboard, {
-        cacheBust: true,
-        pixelRatio: 2,
-        skipAutoScale: true,
-        width: captureWidth,
-        height: captureHeight,
+      console.log('Full dashboard snapshot:', {
+        width,
+        height,
+      });
+
+      // Render the complete dashboard.
+      const canvas = await html2canvas(captureRoot, {
         backgroundColor: '#080b12',
 
-        style: {
-          width: `${captureWidth}px`,
-          minWidth: `${captureWidth}px`,
-          maxWidth: 'none',
-          height: `${captureHeight}px`,
-          overflow: 'visible',
-          transform: 'none',
-        },
+        // High-resolution output.
+        scale: 2,
 
-        filter: (node) => {
-          if (!(node instanceof HTMLElement)) return true;
+        // IMPORTANT: Render the full content, not just the viewport.
+        width,
+        height,
 
-          if (node.dataset.snapshotIgnore === 'true') {
-            return false;
-          }
+        // Expand html2canvas's virtual browser window.
+        windowWidth: width,
+        windowHeight: height,
 
-          if (node.classList.contains('bt-modal-backdrop')) {
-            return false;
-          }
+        // Start from the top-left corner.
+        x: 0,
+        y: 0,
+        scrollX: 0,
+        scrollY: 0,
 
-          return true;
+        useCORS: true,
+        logging: false,
+
+        // Remove interface elements that shouldn't appear.
+        ignoreElements: (element) => {
+          const htmlElement = element as HTMLElement;
+
+          return (
+            htmlElement.dataset?.snapshotIgnore === 'true' ||
+            htmlElement.classList?.contains('bt-modal-backdrop')
+          );
         },
       });
 
-      if (!blob) {
-        throw new Error('Could not generate the dashboard image.');
+      if (!canvas.width || !canvas.height) {
+        throw new Error('The generated snapshot is empty.');
       }
 
-      // Try copying the PNG directly to the clipboard.
+      console.log('Generated image dimensions:', {
+        width: canvas.width,
+        height: canvas.height,
+      });
+
+      // Convert canvas into a PNG blob.
+      const blob = await new Promise<Blob>((resolve, reject) => {
+        canvas.toBlob((result) => {
+          if (result) {
+            resolve(result);
+          } else {
+            reject(new Error('Could not create PNG image.'));
+          }
+        }, 'image/png');
+      });
+
+      // Copy PNG to clipboard.
       if (typeof ClipboardItem !== 'undefined' && navigator.clipboard?.write) {
         try {
           await navigator.clipboard.write([
-            new ClipboardItem({ 'image/png': blob }),
+            new ClipboardItem({
+              'image/png': blob,
+            }),
           ]);
 
           setSnapshotMessage('Full dashboard copied! Paste with Ctrl+V / ⌘V.');
@@ -385,7 +431,7 @@ export default function Home() {
         }
       }
 
-      // Download the PNG if clipboard access is unavailable.
+      // Fallback: download the image.
       const imageUrl = URL.createObjectURL(blob);
       const link = document.createElement('a');
 
@@ -398,11 +444,14 @@ export default function Home() {
       link.click();
       link.remove();
 
-      window.setTimeout(() => URL.revokeObjectURL(imageUrl), 1000);
+      setTimeout(() => {
+        URL.revokeObjectURL(imageUrl);
+      }, 2000);
 
       setSnapshotMessage('Full dashboard downloaded as PNG.');
     } catch (error) {
-      console.error('Snapshot generation failed:', error);
+      console.error('Snapshot error:', error);
+
       setSnapshotMessage('Snapshot failed. Check the browser console.');
     } finally {
       setIsSnapshotting(false);

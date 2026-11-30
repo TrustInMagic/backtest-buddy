@@ -36,7 +36,7 @@ button:disabled {
   --bg: #080b12;
   --panel: #101621;
   --panel-2: #131c29;
-  --line: rgba(165, 183, 210, 0.12);
+  --line: rgba(165, 183, 210, .12);
   --muted: #8290a4;
   --text: #eff4fb;
   --green: #64d9a1;
@@ -46,26 +46,12 @@ button:disabled {
   min-height: 100vh;
   padding: 0 30px 44px;
   color: var(--text);
-  font-family:
-    'DM Sans',
-    ui-sans-serif,
-    system-ui,
-    -apple-system,
-    BlinkMacSystemFont,
-    'Segoe UI',
-    sans-serif;
+  font-family: 'DM Sans', ui-sans-serif, system-ui, -apple-system,
+    BlinkMacSystemFont, 'Segoe UI', sans-serif;
 
   background:
-    radial-gradient(
-      ellipse at 10% -15%,
-      rgba(52, 94, 146, 0.17),
-      transparent 38%
-    ),
-    radial-gradient(
-      ellipse at 90% 4%,
-      rgba(77, 52, 128, 0.12),
-      transparent 30%
-    ),
+    radial-gradient(ellipse at 10% -15%, rgba(52, 94, 146, .17), transparent 38%),
+    radial-gradient(ellipse at 90% 4%, rgba(77, 52, 128, .12), transparent 30%),
     var(--bg);
 }
 
@@ -101,12 +87,12 @@ button:disabled {
   height: 35px;
   display: grid;
   place-items: center;
-  border: 1px solid rgba(106, 215, 173, 0.35);
+  border: 1px solid rgba(106, 215, 173, .35);
   border-radius: 11px;
   background: linear-gradient(
     145deg,
-    rgba(69, 184, 145, 0.2),
-    rgba(69, 184, 145, 0.035)
+    rgba(69, 184, 145, .2),
+    rgba(69, 184, 145, .035)
   );
   position: relative;
 }
@@ -127,14 +113,14 @@ button:disabled {
   top: 11px;
   left: 8px;
   width: 11px;
-  opacity: 0.6;
+  opacity: .6;
 }
 
 .bt-brand-mark::after {
   top: 21px;
   right: 7px;
   width: 11px;
-  opacity: 0.6;
+  opacity: .6;
 }
 
 .bt-brand-mark span {
@@ -159,9 +145,7 @@ button:disabled {
 
 .bt-brand-copy small {
   color: #657387;
-  font:
-    12px 'DM Mono',
-    monospace;
+  font: 12px 'DM Mono', monospace;
   letter-spacing: 1.55px;
 }
 
@@ -178,10 +162,8 @@ button:disabled {
   display: inline-flex;
   gap: 8px;
   align-items: center;
-  font:
-    11px 'DM Mono',
-    monospace;
-  letter-spacing: 0.3px;
+  font: 11px 'DM Mono', monospace;
+  letter-spacing: .3px;
   margin-right: 7px;
   white-space: nowrap;
 }
@@ -191,12 +173,12 @@ button:disabled {
   width: 6px;
   background: #e6ae5d;
   border-radius: 50%;
-  box-shadow: 0 0 9px rgba(230, 174, 93, 0.6);
+  box-shadow: 0 0 9px rgba(230, 174, 93, .6);
 }
 
 .bt-status-dot.is-ready {
   background: #5cd69b;
-  box-shadow: 0 0 9px rgba(92, 214, 155, 0.65);
+  box-shadow: 0 0 9px rgba(92, 214, 155, .65);
 }
 
 .bt-button {
@@ -211,29 +193,29 @@ button:disabled {
   font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
-  transition: 0.18s ease;
+  transition: .18s ease;
 }
 
 .bt-button-quiet {
-  background: rgba(255, 255, 255, 0.025);
+  background: rgba(255,255,255,.025);
   border-color: var(--line);
 }
 
 .bt-button-quiet:hover {
-  background: rgba(255, 255, 255, 0.07);
-  border-color: rgba(165, 183, 210, 0.25);
+  background: rgba(255,255,255,.07);
+  border-color: rgba(165,183,210,.25);
 }
 
 .bt-button-primary {
   color: #07140f;
   background: #75dbae;
-  box-shadow: 0 5px 18px rgba(63, 193, 139, 0.13);
+  box-shadow: 0 5px 18px rgba(63, 193, 139, .13);
 }
 
 .bt-button-primary:hover {
   background: #8de8be;
   transform: translateY(-1px);
-  box-shadow: 0 7px 22px rgba(63, 193, 139, 0.2);
+  box-shadow: 0 7px 22px rgba(63, 193, 139, .2);
 }
 
 .bt-button-symbol {
@@ -242,7 +224,7 @@ button:disabled {
 }
 
 .bt-snapshot-button:disabled {
-  opacity: 0.65;
+  opacity: .65;
 }
 
 .bt-snapshot-status {
@@ -266,9 +248,7 @@ button:disabled {
 
 .bt-eyebrow {
   color: #738399;
-  font:
-    11px 'DM Mono',
-    monospace;
+  font: 11px 'DM Mono', monospace;
   letter-spacing: 1.65px;
   display: flex;
   align-items: center;
@@ -281,14 +261,12 @@ button:disabled {
   border-radius: 2px;
   transform: rotate(45deg);
   background: #68d5a5;
-  box-shadow: 0 0 9px rgba(104, 213, 165, 0.65);
+  box-shadow: 0 0 9px rgba(104,213,165,.65);
 }
 
 .bt-page-heading h1 {
   margin: 12px 0 7px;
-  font:
-    600 37px 'Space Grotesk',
-    sans-serif;
+  font: 600 37px 'Space Grotesk', sans-serif;
   letter-spacing: -1.1px;
 }
 
@@ -305,7 +283,7 @@ button:disabled {
 
 .bt-session-chip {
   border: 1px solid var(--line);
-  background: rgba(255, 255, 255, 0.025);
+  background: rgba(255,255,255,.025);
   padding: 9px 13px;
   border-radius: 9px;
   display: flex;
@@ -321,7 +299,7 @@ button:disabled {
   place-items: center;
   border-radius: 8px;
   color: #94a5bc;
-  background: rgba(135, 157, 187, 0.1);
+  background: rgba(135,157,187,.1);
   font-size: 18px;
 }
 
@@ -333,9 +311,7 @@ button:disabled {
 
 .bt-session-chip small {
   color: #75849a;
-  font:
-    10px 'DM Mono',
-    monospace;
+  font: 10px 'DM Mono', monospace;
   letter-spacing: 1px;
 }
 
@@ -354,15 +330,15 @@ button:disabled {
   grid-template-columns: minmax(0, 1fr) 1px minmax(280px, 340px);
   gap: 25px;
   padding: 23px 26px 22px;
-  border: 1px solid rgba(142, 166, 199, 0.16);
+  border: 1px solid rgba(142, 166, 199, .16);
   border-radius: 13px;
   background: linear-gradient(
     115deg,
-    rgba(22, 34, 48, 0.98),
-    rgba(16, 23, 34, 0.98) 66%,
-    rgba(20, 25, 39, 0.98)
+    rgba(22, 34, 48, .98),
+    rgba(16, 23, 34, .98) 66%,
+    rgba(20, 25, 39, .98)
   );
-  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.16);
+  box-shadow: 0 18px 50px rgba(0,0,0,.16);
   position: relative;
   overflow: hidden;
 }
@@ -374,7 +350,7 @@ button:disabled {
   height: 220px;
   right: 18%;
   top: -160px;
-  background: rgba(80, 175, 143, 0.075);
+  background: rgba(80, 175, 143, .075);
   filter: blur(65px);
   pointer-events: none;
 }
@@ -388,9 +364,7 @@ button:disabled {
 
 .bt-section-kicker {
   color: #8d9db2;
-  font:
-    11px 'DM Mono',
-    monospace;
+  font: 11px 'DM Mono', monospace;
   letter-spacing: 1.5px;
   display: flex;
   align-items: center;
@@ -403,11 +377,11 @@ button:disabled {
   gap: 5px;
   padding: 4px 7px;
   color: #72d9a9;
-  border: 1px solid rgba(100, 217, 161, 0.18);
+  border: 1px solid rgba(100,217,161,.18);
   border-radius: 4px;
-  background: rgba(100, 217, 161, 0.06);
+  background: rgba(100,217,161,.06);
   font-size: 10px;
-  letter-spacing: 0.9px;
+  letter-spacing: .9px;
 }
 
 .bt-live-pill i {
@@ -427,9 +401,7 @@ button:disabled {
 
 .bt-score-number {
   min-width: 71px;
-  font:
-    600 50px/0.95 'Space Grotesk',
-    sans-serif;
+  font: 600 50px/.95 'Space Grotesk', sans-serif;
   letter-spacing: -2px;
 }
 
@@ -455,28 +427,26 @@ button:disabled {
   gap: 6px;
   border-radius: 5px;
   padding: 5px 8px;
-  font:
-    12px 'DM Mono',
-    monospace;
-  letter-spacing: 0.3px;
+  font: 12px 'DM Mono', monospace;
+  letter-spacing: .3px;
 }
 
 .bt-bias-pill.long {
   color: #74dfab;
-  background: rgba(78, 203, 148, 0.1);
-  border: 1px solid rgba(78, 203, 148, 0.17);
+  background: rgba(78,203,148,.1);
+  border: 1px solid rgba(78,203,148,.17);
 }
 
 .bt-bias-pill.short {
   color: #ff858a;
-  background: rgba(255, 105, 112, 0.09);
-  border: 1px solid rgba(255, 105, 112, 0.17);
+  background: rgba(255,105,112,.09);
+  border: 1px solid rgba(255,105,112,.17);
 }
 
 .bt-bias-pill.neutral {
   color: #bac6d5;
-  background: rgba(177, 192, 212, 0.08);
-  border: 1px solid rgba(177, 192, 212, 0.13);
+  background: rgba(177,192,212,.08);
+  border: 1px solid rgba(177,192,212,.13);
 }
 
 .bt-bias-arrow {
@@ -499,10 +469,8 @@ button:disabled {
   display: flex;
   justify-content: space-between;
   color: #718198;
-  font:
-    10px 'DM Mono',
-    monospace;
-  letter-spacing: 0.8px;
+  font: 10px 'DM Mono', monospace;
+  letter-spacing: .8px;
 }
 
 .bt-score-meter-labels {
@@ -523,7 +491,7 @@ button:disabled {
     #568f83 74%,
     #62d4a0 100%
   );
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.08);
 }
 
 .bt-meter-center {
@@ -532,7 +500,7 @@ button:disabled {
   height: 14px;
   left: 50%;
   top: -3px;
-  background: rgba(255, 255, 255, 0.65);
+  background: rgba(255,255,255,.65);
 }
 
 .bt-meter-marker {
@@ -545,9 +513,9 @@ button:disabled {
   background: #162a28;
   transform: translate(-50%, -50%);
   box-shadow:
-    0 0 0 3px rgba(7, 12, 17, 0.6),
-    0 0 13px rgba(220, 255, 242, 0.5);
-  transition: left 0.22s ease;
+    0 0 0 3px rgba(7,12,17,.6),
+    0 0 13px rgba(220,255,242,.5);
+  transition: left .22s ease;
 }
 
 .bt-meter-marker.long {
@@ -603,19 +571,17 @@ button:disabled {
   border-radius: 8px;
   display: grid;
   place-items: center;
-  font:
-    16px 'DM Mono',
-    monospace;
+  font: 16px 'DM Mono', monospace;
 }
 
 .bt-stat-icon.violet {
   color: #b9a7ff;
-  background: rgba(145, 119, 255, 0.12);
+  background: rgba(145,119,255,.12);
 }
 
 .bt-stat-icon.amber {
   color: #ffbe70;
-  background: rgba(255, 181, 91, 0.12);
+  background: rgba(255,181,91,.12);
 }
 
 .bt-side-stat div {
@@ -627,25 +593,19 @@ button:disabled {
 
 .bt-side-stat small {
   color: #7d8ca0;
-  font:
-    9px 'DM Mono',
-    monospace;
-  letter-spacing: 0.75px;
+  font: 9px 'DM Mono', monospace;
+  letter-spacing: .75px;
 }
 
 .bt-side-stat strong {
   color: #e8eef6;
-  font:
-    600 17px 'Space Grotesk',
-    sans-serif;
+  font: 600 17px 'Space Grotesk', sans-serif;
   white-space: nowrap;
 }
 
 .bt-side-stat strong em {
   color: #74849a;
-  font:
-    11px 'DM Mono',
-    monospace;
+  font: 11px 'DM Mono', monospace;
   font-style: normal;
 }
 
@@ -653,12 +613,12 @@ button:disabled {
 
 .bt-active-flags {
   padding: 11px 12px;
-  border: 1px solid rgba(255, 119, 124, 0.2);
+  border: 1px solid rgba(255, 119, 124, .2);
   border-radius: 8px;
   background: linear-gradient(
     120deg,
-    rgba(255, 100, 108, 0.085),
-    rgba(255, 100, 108, 0.025)
+    rgba(255, 100, 108, .085),
+    rgba(255, 100, 108, .025)
   );
 }
 
@@ -667,9 +627,7 @@ button:disabled {
   align-items: center;
   gap: 7px;
   color: #c48e91;
-  font:
-    9px 'DM Mono',
-    monospace;
+  font: 9px 'DM Mono', monospace;
   letter-spacing: 1px;
   margin-bottom: 9px;
 }
@@ -692,15 +650,15 @@ button:disabled {
   gap: 6px;
   max-width: 100%;
   padding: 6px 9px;
-  border: 1px solid rgba(255, 126, 128, 0.3);
+  border: 1px solid rgba(255, 126, 128, .3);
   border-radius: 6px;
   color: #ffd1d0;
-  background: rgba(187, 67, 76, 0.2);
+  background: rgba(187, 67, 76, .2);
   font-size: 11px;
   font-weight: 600;
   line-height: 1.35;
   overflow-wrap: anywhere;
-  box-shadow: inset 0 0 9px rgba(255, 100, 108, 0.035);
+  box-shadow: inset 0 0 9px rgba(255, 100, 108, .035);
 }
 
 .bt-flag-glyph {
@@ -728,7 +686,7 @@ button:disabled {
 
 .bt-content-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.42fr) minmax(320px, 0.82fr);
+  grid-template-columns: minmax(0, 1.42fr) minmax(320px, .82fr);
   gap: 17px;
   margin-top: 19px;
 }
@@ -738,8 +696,8 @@ button:disabled {
   border-radius: 12px;
   background: linear-gradient(
     145deg,
-    rgba(17, 25, 37, 0.96),
-    rgba(14, 20, 30, 0.98)
+    rgba(17,25,37,.96),
+    rgba(14,20,30,.98)
   );
   min-width: 0;
 }
@@ -777,14 +735,14 @@ button:disabled {
 
 .direction-icon {
   color: #7fe2b5;
-  border: 1px solid rgba(95, 210, 157, 0.15);
-  background: rgba(95, 210, 157, 0.1);
+  border: 1px solid rgba(95,210,157,.15);
+  background: rgba(95,210,157,.1);
 }
 
 .red-icon {
   color: #ff9b91;
-  border: 1px solid rgba(255, 139, 128, 0.34);
-  background: rgba(255, 112, 108, 0.14);
+  border: 1px solid rgba(255,139,128,.34);
+  background: rgba(255,112,108,.14);
 }
 
 .bt-panel-title-line {
@@ -797,21 +755,17 @@ button:disabled {
 .bt-panel-title-line h2 {
   margin: 0;
   color: #ecf2fa;
-  font:
-    600 18px 'Space Grotesk',
-    sans-serif;
-  letter-spacing: -0.2px;
+  font: 600 18px 'Space Grotesk', sans-serif;
+  letter-spacing: -.2px;
 }
 
 .bt-count-tag {
   padding: 3px 6px;
-  border: 1px solid rgba(140, 160, 185, 0.13);
+  border: 1px solid rgba(140,160,185,.13);
   border-radius: 4px;
   color: #8494aa;
-  font:
-    10px 'DM Mono',
-    monospace;
-  letter-spacing: 0.65px;
+  font: 10px 'DM Mono', monospace;
+  letter-spacing: .65px;
 }
 
 .bt-panel-heading p {
@@ -822,24 +776,20 @@ button:disabled {
 
 .bt-panel-hint {
   color: #718198;
-  font:
-    10px 'DM Mono',
-    monospace;
-  letter-spacing: 0.9px;
+  font: 10px 'DM Mono', monospace;
+  letter-spacing: .9px;
   white-space: nowrap;
 }
 
 .bt-flag-counter {
   color: #ffc0ae;
-  font:
-    10px 'DM Mono',
-    monospace;
-  letter-spacing: 0.6px;
+  font: 10px 'DM Mono', monospace;
+  letter-spacing: .6px;
   white-space: nowrap;
   padding: 5px 7px;
-  border: 1px solid rgba(255, 137, 119, 0.23);
+  border: 1px solid rgba(255,137,119,.23);
   border-radius: 5px;
-  background: rgba(255, 112, 108, 0.11);
+  background: rgba(255,112,108,.11);
 }
 
 .bt-flag-counter b {
@@ -862,7 +812,7 @@ button:disabled {
   grid-template-columns: minmax(115px, 1fr) minmax(325px, 1.65fr) 39px;
   align-items: center;
   gap: 13px;
-  border-bottom: 1px solid rgba(165, 183, 210, 0.075);
+  border-bottom: 1px solid rgba(165,183,210,.075);
 }
 
 .bt-direction-row:last-child {
@@ -879,9 +829,7 @@ button:disabled {
 .bt-factor-index,
 .bt-red-index {
   color: #718198;
-  font:
-    11px 'DM Mono',
-    monospace;
+  font: 11px 'DM Mono', monospace;
 }
 
 .bt-factor-name strong {
@@ -904,11 +852,11 @@ button:disabled {
   flex-direction: column;
   align-items: center;
   gap: 3px;
-  background: rgba(255, 255, 255, 0.022);
-  border: 1px solid rgba(160, 180, 205, 0.09);
+  background: rgba(255,255,255,.022);
+  border: 1px solid rgba(160,180,205,.09);
   border-radius: 6px;
   color: #8d9bb0;
-  transition: 0.16s ease;
+  transition: .16s ease;
 }
 
 .bt-state-button span {
@@ -918,24 +866,22 @@ button:disabled {
 }
 
 .bt-state-button small {
-  font:
-    10px 'DM Mono',
-    monospace;
+  font: 10px 'DM Mono', monospace;
   color: #718198;
 }
 
 .bt-state-button:hover {
-  border-color: rgba(165, 190, 218, 0.32);
-  background: rgba(255, 255, 255, 0.055);
+  border-color: rgba(165,190,218,.32);
+  background: rgba(255,255,255,.055);
   color: #d9e3ef;
 }
 
 .bt-state-button.state-longplus.is-selected,
 .bt-state-button.state-long.is-selected {
   color: #7ce0b1;
-  border-color: rgba(98, 218, 162, 0.42);
-  background: rgba(73, 190, 139, 0.13);
-  box-shadow: inset 0 0 12px rgba(73, 190, 139, 0.035);
+  border-color: rgba(98,218,162,.42);
+  background: rgba(73,190,139,.13);
+  box-shadow: inset 0 0 12px rgba(73,190,139,.035);
 }
 
 .bt-state-button.state-longplus.is-selected small,
@@ -945,8 +891,8 @@ button:disabled {
 
 .bt-state-button.state-neutral.is-selected {
   color: #d6e0ed;
-  border-color: rgba(177, 194, 215, 0.3);
-  background: rgba(155, 175, 200, 0.11);
+  border-color: rgba(177,194,215,.3);
+  background: rgba(155,175,200,.11);
 }
 
 .bt-state-button.state-neutral.is-selected small {
@@ -956,8 +902,8 @@ button:disabled {
 .bt-state-button.state-short.is-selected,
 .bt-state-button.state-shortplus.is-selected {
   color: #ff9296;
-  border-color: rgba(255, 116, 124, 0.4);
-  background: rgba(220, 81, 91, 0.12);
+  border-color: rgba(255,116,124,.4);
+  background: rgba(220,81,91,.12);
 }
 
 .bt-state-button.state-short.is-selected small,
@@ -971,24 +917,22 @@ button:disabled {
   text-align: center;
   padding: 5px 4px;
   border-radius: 5px;
-  font:
-    12px 'DM Mono',
-    monospace;
+  font: 12px 'DM Mono', monospace;
 }
 
 .bt-factor-points.positive {
   color: #72dfa9;
-  background: rgba(81, 198, 144, 0.1);
+  background: rgba(81,198,144,.1);
 }
 
 .bt-factor-points.negative {
   color: #ff858a;
-  background: rgba(233, 92, 102, 0.1);
+  background: rgba(233,92,102,.1);
 }
 
 .bt-factor-points.zero {
   color: #8999ad;
-  background: rgba(150, 170, 194, 0.07);
+  background: rgba(150,170,194,.07);
 }
 
 .bt-panel-footer {
@@ -1031,23 +975,23 @@ button:disabled {
 ====================================== */
 
 .bt-red-panel {
-  border-color: rgba(255, 133, 124, 0.28);
+  border-color: rgba(255,133,124,.28);
   background: linear-gradient(
     145deg,
-    rgba(34, 24, 31, 0.98),
-    rgba(17, 21, 31, 0.99)
+    rgba(34,24,31,.98),
+    rgba(17,21,31,.99)
   );
   box-shadow:
-    inset 0 0 0 1px rgba(255, 123, 116, 0.045),
-    0 12px 30px rgba(0, 0, 0, 0.12);
+    inset 0 0 0 1px rgba(255,123,116,.045),
+    0 12px 30px rgba(0,0,0,.12);
 }
 
 .bt-red-panel .bt-panel-heading {
-  border-bottom-color: rgba(255, 139, 128, 0.18);
+  border-bottom-color: rgba(255,139,128,.18);
 }
 
 .bt-red-panel .red-icon {
-  box-shadow: 0 0 18px rgba(255, 112, 108, 0.07);
+  box-shadow: 0 0 18px rgba(255,112,108,.07);
 }
 
 .bt-red-list {
@@ -1064,28 +1008,28 @@ button:disabled {
   align-items: center;
   gap: 11px;
   text-align: left;
-  border: 1px solid rgba(255, 137, 126, 0.16);
+  border: 1px solid rgba(255,137,126,.16);
   border-radius: 8px;
-  background: rgba(255, 108, 108, 0.045);
+  background: rgba(255,108,108,.045);
   color: inherit;
-  transition: 0.16s ease;
+  transition: .16s ease;
 }
 
 .bt-red-row:hover {
-  border-color: rgba(255, 153, 138, 0.36);
-  background: rgba(255, 112, 108, 0.085);
+  border-color: rgba(255,153,138,.36);
+  background: rgba(255,112,108,.085);
 }
 
 .bt-red-row.is-active {
-  border-color: rgba(255, 165, 133, 0.48);
+  border-color: rgba(255,165,133,.48);
   background: linear-gradient(
     90deg,
-    rgba(160, 66, 64, 0.23),
-    rgba(255, 143, 104, 0.09)
+    rgba(160,66,64,.23),
+    rgba(255,143,104,.09)
   );
   box-shadow:
     inset 3px 0 0 #ff8d80,
-    0 0 18px rgba(255, 116, 105, 0.07);
+    0 0 18px rgba(255,116,105,.07);
 }
 
 .bt-red-name {
@@ -1113,8 +1057,8 @@ button:disabled {
   align-items: center;
   border-radius: 20px;
   background: #3a3038;
-  border: 1px solid rgba(255, 164, 145, 0.22);
-  transition: 0.16s ease;
+  border: 1px solid rgba(255,164,145,.22);
+  transition: .16s ease;
 }
 
 .bt-toggle i {
@@ -1122,18 +1066,18 @@ button:disabled {
   height: 12px;
   border-radius: 50%;
   background: #b68b8a;
-  transition: 0.16s ease;
+  transition: .16s ease;
 }
 
 .bt-toggle.is-on {
-  background: rgba(255, 130, 105, 0.27);
-  border-color: rgba(255, 158, 127, 0.58);
+  background: rgba(255,130,105,.27);
+  border-color: rgba(255,158,127,.58);
   justify-content: flex-end;
 }
 
 .bt-toggle.is-on i {
   background: #ffad87;
-  box-shadow: 0 0 9px rgba(255, 173, 135, 0.58);
+  box-shadow: 0 0 9px rgba(255,173,135,.58);
 }
 
 .bt-red-footnote {
@@ -1142,9 +1086,9 @@ button:disabled {
   gap: 8px;
   margin-top: 13px;
   padding: 10px;
-  border: 1px solid rgba(255, 147, 122, 0.22);
+  border: 1px solid rgba(255,147,122,.22);
   border-radius: 7px;
-  background: rgba(255, 111, 101, 0.07);
+  background: rgba(255,111,101,.07);
   color: #bda39a;
   font-size: 12px;
   line-height: 1.5;
@@ -1156,12 +1100,10 @@ button:disabled {
   height: 14px;
   display: grid;
   place-items: center;
-  border: 1px solid rgba(255, 163, 140, 0.6);
+  border: 1px solid rgba(255,163,140,.6);
   color: #ffa38c;
   border-radius: 50%;
-  font:
-    10px Georgia,
-    serif;
+  font: 10px Georgia, serif;
 }
 
 /* ======================================
@@ -1184,7 +1126,7 @@ button:disabled {
   display: grid;
   place-items: center;
   border-radius: 9px;
-  background: rgba(122, 145, 174, 0.1);
+  background: rgba(122,145,174,.1);
   color: #a4b2c5;
   font-size: 20px;
   margin-bottom: 10px;
@@ -1205,7 +1147,7 @@ button:disabled {
 }
 
 .bt-empty-red > span {
-  background: rgba(255, 188, 115, 0.1);
+  background: rgba(255,188,115,.1);
   color: #ffc078;
 }
 
@@ -1226,15 +1168,13 @@ button:disabled {
   gap: 10px;
   align-items: center;
   color: #8391a5;
-  font:
-    11px 'DM Mono',
-    monospace;
+  font: 11px 'DM Mono', monospace;
 }
 
 .bt-method-note strong {
   color: #a1afc1;
   font-size: 10px;
-  letter-spacing: 0.85px;
+  letter-spacing: .85px;
   margin-right: 8px;
 }
 
@@ -1255,7 +1195,7 @@ button:disabled {
   background: transparent;
   color: #8595aa;
   font-size: 12px;
-  transition: color 0.15s ease;
+  transition: color .15s ease;
 }
 
 .bt-text-button:hover {
@@ -1274,11 +1214,11 @@ button:disabled {
 .bt-thesis-panel {
   margin-top: 27px;
   padding: 21px 22px 18px;
-  border-color: rgba(115, 155, 190, 0.18);
+  border-color: rgba(115,155,190,.18);
   background: linear-gradient(
     145deg,
-    rgba(18, 28, 42, 0.98),
-    rgba(13, 20, 31, 0.99)
+    rgba(18,28,42,.98),
+    rgba(13,20,31,.99)
   );
 }
 
@@ -1288,28 +1228,26 @@ button:disabled {
 
 .bt-thesis-icon {
   color: #9fc2ff;
-  border: 1px solid rgba(126, 165, 226, 0.2);
-  background: rgba(99, 143, 208, 0.12);
+  border: 1px solid rgba(126,165,226,.2);
+  background: rgba(99,143,208,.12);
 }
 
 .thesis-icon {
   color: #9fc2ff;
-  border: 1px solid rgba(126, 165, 226, 0.2);
-  background: rgba(99, 143, 208, 0.12);
+  border: 1px solid rgba(126,165,226,.2);
+  background: rgba(99,143,208,.12);
 }
 
 .bt-required-tag {
   display: inline-flex;
   align-items: center;
   padding: 4px 7px;
-  border: 1px solid rgba(255, 190, 110, 0.22);
+  border: 1px solid rgba(255,190,110,.22);
   border-radius: 4px;
-  background: rgba(255, 190, 110, 0.07);
+  background: rgba(255,190,110,.07);
   color: #e9b879;
-  font:
-    9px 'DM Mono',
-    monospace;
-  letter-spacing: 0.7px;
+  font: 9px 'DM Mono', monospace;
+  letter-spacing: .7px;
 }
 
 .bt-thesis-status {
@@ -1319,10 +1257,8 @@ button:disabled {
   flex: 0 0 auto;
   padding: 6px 9px;
   border-radius: 5px;
-  font:
-    9px 'DM Mono',
-    monospace;
-  letter-spacing: 0.6px;
+  font: 9px 'DM Mono', monospace;
+  letter-spacing: .6px;
   white-space: nowrap;
 }
 
@@ -1335,8 +1271,8 @@ button:disabled {
 
 .bt-thesis-status.is-incomplete {
   color: #bd9e75;
-  border: 1px solid rgba(214, 165, 98, 0.19);
-  background: rgba(214, 165, 98, 0.07);
+  border: 1px solid rgba(214,165,98,.19);
+  background: rgba(214,165,98,.07);
 }
 
 .bt-thesis-status.is-incomplete i {
@@ -1345,24 +1281,24 @@ button:disabled {
 
 .bt-thesis-status.is-ready {
   color: #a6c8e8;
-  border: 1px solid rgba(118, 168, 212, 0.2);
-  background: rgba(118, 168, 212, 0.08);
+  border: 1px solid rgba(118,168,212,.2);
+  background: rgba(118,168,212,.08);
 }
 
 .bt-thesis-status.is-ready i {
   background: #82b8e3;
-  box-shadow: 0 0 7px rgba(130, 184, 227, 0.45);
+  box-shadow: 0 0 7px rgba(130,184,227,.45);
 }
 
 .bt-thesis-status.is-confirmed {
   color: #75dfad;
-  border: 1px solid rgba(100, 217, 161, 0.2);
-  background: rgba(100, 217, 161, 0.08);
+  border: 1px solid rgba(100,217,161,.2);
+  background: rgba(100,217,161,.08);
 }
 
 .bt-thesis-status.is-confirmed i {
   background: #69d9a6;
-  box-shadow: 0 0 8px rgba(105, 217, 166, 0.55);
+  box-shadow: 0 0 8px rgba(105,217,166,.55);
 }
 
 .bt-thesis-form {
@@ -1384,9 +1320,7 @@ button:disabled {
   display: block;
   padding: 0;
   color: #a0afc2;
-  font:
-    10px 'DM Mono',
-    monospace;
+  font: 10px 'DM Mono', monospace;
   letter-spacing: 1px;
   text-transform: uppercase;
 }
@@ -1402,20 +1336,18 @@ button:disabled {
   resize: vertical;
   padding: 13px 14px;
   outline: 0;
-  border: 1px solid rgba(151, 173, 201, 0.15);
+  border: 1px solid rgba(151,173,201,.15);
   border-radius: 8px;
-  background: rgba(5, 11, 19, 0.65);
+  background: rgba(5,11,19,.65);
   color: #e8eef6;
-  font:
-    13px/1.65 'DM Sans',
-    sans-serif;
-  transition: 0.18s ease;
+  font: 13px/1.65 'DM Sans', sans-serif;
+  transition: .18s ease;
 }
 
 .bt-thesis-narrative textarea:focus,
 .bt-thesis-field input:focus {
-  border-color: rgba(110, 187, 172, 0.55);
-  box-shadow: 0 0 0 3px rgba(95, 188, 155, 0.075);
+  border-color: rgba(110,187,172,.55);
+  box-shadow: 0 0 0 3px rgba(95,188,155,.075);
 }
 
 .bt-thesis-narrative textarea::placeholder,
@@ -1431,10 +1363,7 @@ button:disabled {
 
 .bt-thesis-fields {
   display: grid;
-  grid-template-columns: minmax(150px, 0.8fr) minmax(180px, 1fr) minmax(
-      260px,
-      1.3fr
-    );
+  grid-template-columns: minmax(150px, .8fr) minmax(180px, 1fr) minmax(260px, 1.3fr);
   gap: 22px;
   margin-top: 21px;
 }
@@ -1444,12 +1373,12 @@ button:disabled {
   height: 43px;
   padding: 0 12px;
   outline: 0;
-  border: 1px solid rgba(151, 173, 201, 0.15);
+  border: 1px solid rgba(151,173,201,.15);
   border-radius: 7px;
-  background: rgba(5, 11, 19, 0.65);
+  background: rgba(5,11,19,.65);
   color: #e8eef6;
   font-size: 13px;
-  transition: 0.18s ease;
+  transition: .18s ease;
 }
 
 .bt-choice-group {
@@ -1462,7 +1391,7 @@ button:disabled {
 }
 
 .bt-environment-choice {
-  grid-template-columns: 0.8fr 1fr 1fr;
+  grid-template-columns: .8fr 1fr 1fr;
 }
 
 .bt-choice-button {
@@ -1472,49 +1401,49 @@ button:disabled {
   justify-content: center;
   gap: 7px;
   padding: 8px 10px;
-  border: 1px solid rgba(151, 173, 201, 0.15);
+  border: 1px solid rgba(151,173,201,.15);
   border-radius: 7px;
-  background: rgba(5, 11, 19, 0.55);
+  background: rgba(5,11,19,.55);
   color: #8d9bb0;
   font-size: 12px;
   font-weight: 600;
-  transition: 0.17s ease;
+  transition: .17s ease;
 }
 
 .bt-choice-button:hover {
-  border-color: rgba(151, 173, 201, 0.35);
-  background: rgba(255, 255, 255, 0.045);
+  border-color: rgba(151,173,201,.35);
+  background: rgba(255,255,255,.045);
   color: #e2eaf4;
 }
 
 .bt-choice-button.is-long {
   color: #7ce0b1;
-  border-color: rgba(98, 218, 162, 0.46);
-  background: rgba(73, 190, 139, 0.13);
+  border-color: rgba(98,218,162,.46);
+  background: rgba(73,190,139,.13);
 }
 
 .bt-choice-button.is-short {
   color: #ff9296;
-  border-color: rgba(255, 116, 124, 0.42);
-  background: rgba(220, 81, 91, 0.13);
+  border-color: rgba(255,116,124,.42);
+  background: rgba(220,81,91,.13);
 }
 
 .bt-choice-button.environment-neutral.is-selected {
   color: #d6e0ed;
-  border-color: rgba(177, 194, 215, 0.34);
-  background: rgba(155, 175, 200, 0.12);
+  border-color: rgba(177,194,215,.34);
+  background: rgba(155,175,200,.12);
 }
 
 .bt-choice-button.environment-trumpet.is-selected {
   color: #ffc18a;
-  border-color: rgba(255, 174, 113, 0.42);
-  background: rgba(210, 133, 69, 0.13);
+  border-color: rgba(255,174,113,.42);
+  background: rgba(210,133,69,.13);
 }
 
 .bt-choice-button.environment-trend.is-selected {
   color: #7ce0b1;
-  border-color: rgba(98, 218, 162, 0.42);
-  background: rgba(73, 190, 139, 0.13);
+  border-color: rgba(98,218,162,.42);
+  background: rgba(73,190,139,.13);
 }
 
 .bt-thesis-footer {
@@ -1565,15 +1494,15 @@ button:disabled {
 }
 
 .bt-thesis-submit:disabled {
-  opacity: 0.38;
+  opacity: .38;
   cursor: not-allowed;
-  filter: saturate(0.55);
+  filter: saturate(.55);
 }
 
 .bt-thesis-submit.is-confirmed {
   color: #a2edc9;
-  border-color: rgba(100, 217, 161, 0.3);
-  background: rgba(72, 185, 132, 0.13);
+  border-color: rgba(100,217,161,.3);
+  background: rgba(72,185,132,.13);
   box-shadow: none;
   opacity: 1;
 }
@@ -1589,21 +1518,21 @@ button:disabled {
   padding: 25px;
   display: grid;
   place-items: center;
-  background: rgba(3, 6, 10, 0.78);
+  background: rgba(3,6,10,.78);
   backdrop-filter: blur(10px);
-  animation: bt-fade 0.15s ease-out;
+  animation: bt-fade .15s ease-out;
 }
 
 .bt-manager-modal {
   width: min(940px, 100%);
   max-height: min(790px, calc(100vh - 50px));
   overflow: auto;
-  border: 1px solid rgba(153, 177, 208, 0.2);
+  border: 1px solid rgba(153,177,208,.2);
   border-radius: 15px;
   background: #111925;
-  box-shadow: 0 25px 90px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 25px 90px rgba(0,0,0,.55);
   padding: 25px;
-  animation: bt-rise 0.18s ease-out;
+  animation: bt-rise .18s ease-out;
 }
 
 .bt-modal-header {
@@ -1616,10 +1545,8 @@ button:disabled {
 
 .bt-modal-header h2 {
   margin: 10px 0 5px;
-  font:
-    600 27px 'Space Grotesk',
-    sans-serif;
-  letter-spacing: -0.6px;
+  font: 600 27px 'Space Grotesk', sans-serif;
+  letter-spacing: -.6px;
 }
 
 .bt-modal-header p {
@@ -1635,14 +1562,14 @@ button:disabled {
   place-items: center;
   border-radius: 8px;
   border: 1px solid var(--line);
-  background: rgba(255, 255, 255, 0.03);
+  background: rgba(255,255,255,.03);
   color: #a8b5c7;
   font-size: 21px;
   line-height: 1;
 }
 
 .bt-modal-close:hover {
-  background: rgba(255, 255, 255, 0.09);
+  background: rgba(255,255,255,.09);
   color: white;
 }
 
@@ -1658,7 +1585,7 @@ button:disabled {
   border: 1px solid var(--line);
   border-radius: 10px;
   padding: 15px;
-  background: rgba(255, 255, 255, 0.015);
+  background: rgba(255,255,255,.015);
 }
 
 .bt-manager-section-heading {
@@ -1676,9 +1603,7 @@ button:disabled {
 
 .bt-manager-section-heading h3 {
   margin: 0;
-  font:
-    600 16px 'Space Grotesk',
-    sans-serif;
+  font: 600 16px 'Space Grotesk', sans-serif;
 }
 
 .bt-manager-section-heading p {
@@ -1699,7 +1624,7 @@ button:disabled {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  border-bottom: 1px solid rgba(165, 183, 210, 0.065);
+  border-bottom: 1px solid rgba(165,183,210,.065);
   color: #cad5e3;
   font-size: 13px;
 }
@@ -1727,14 +1652,14 @@ button:disabled {
 
 .bt-manager-actions button:hover {
   color: #dfe8f3;
-  background: rgba(255, 255, 255, 0.07);
+  background: rgba(255,255,255,.07);
   border-color: var(--line);
 }
 
 .bt-manager-actions button.remove:hover {
   color: #ff888d;
-  background: rgba(255, 100, 110, 0.1);
-  border-color: rgba(255, 100, 110, 0.15);
+  background: rgba(255,100,110,.1);
+  border-color: rgba(255,100,110,.15);
 }
 
 .bt-add-form {
@@ -1750,7 +1675,7 @@ button:disabled {
   height: 36px;
   padding: 0 10px;
   outline: 0;
-  border: 1px solid rgba(151, 173, 201, 0.15);
+  border: 1px solid rgba(151,173,201,.15);
   border-radius: 6px;
   background: #0c131d;
   color: #e8eef6;
@@ -1759,8 +1684,8 @@ button:disabled {
 
 .bt-add-form input:focus,
 .bt-inline-edit input:focus {
-  border-color: rgba(102, 213, 164, 0.5);
-  box-shadow: 0 0 0 3px rgba(102, 213, 164, 0.07);
+  border-color: rgba(102,213,164,.5);
+  box-shadow: 0 0 0 3px rgba(102,213,164,.07);
 }
 
 .bt-add-form input::placeholder {
@@ -1769,10 +1694,10 @@ button:disabled {
 
 .bt-add-form button,
 .bt-inline-edit button {
-  border: 1px solid rgba(102, 213, 164, 0.24);
+  border: 1px solid rgba(102,213,164,.24);
   border-radius: 6px;
   padding: 0 10px;
-  background: rgba(102, 213, 164, 0.1);
+  background: rgba(102,213,164,.1);
   color: #83dfb4;
   font-size: 12px;
   font-weight: 600;
@@ -1780,7 +1705,7 @@ button:disabled {
 
 .bt-add-form button:disabled,
 .bt-inline-edit button:disabled {
-  opacity: 0.35;
+  opacity: .35;
   cursor: not-allowed;
 }
 
@@ -1803,7 +1728,7 @@ button:disabled {
 .bt-inline-edit button.bt-cancel-edit {
   border-color: var(--line);
   color: #9aa8bb;
-  background: rgba(255, 255, 255, 0.035);
+  background: rgba(255,255,255,.035);
 }
 
 .bt-modal-footer {
@@ -1845,7 +1770,7 @@ button:disabled {
 @keyframes bt-rise {
   from {
     opacity: 0;
-    transform: translateY(7px) scale(0.99);
+    transform: translateY(7px) scale(.99);
   }
 
   to {
@@ -1869,7 +1794,7 @@ button:disabled {
   }
 
   .bt-red-row:nth-last-child(2) {
-    border-bottom: 1px solid rgba(255, 137, 126, 0.16);
+    border-bottom: 1px solid rgba(255,137,126,.16);
   }
 }
 
@@ -1999,7 +1924,7 @@ button:disabled {
   }
 
   .bt-red-row:nth-last-child(2) {
-    border-bottom: 1px solid rgba(255, 137, 126, 0.16);
+    border-bottom: 1px solid rgba(255,137,126,.16);
   }
 
   .bt-bottom-bar {
@@ -2114,7 +2039,7 @@ button:disabled {
   }
 
   .bt-environment-choice {
-    grid-template-columns: 0.8fr 1fr 1fr;
+    grid-template-columns: .8fr 1fr 1fr;
   }
 
   .bt-thesis-footer {

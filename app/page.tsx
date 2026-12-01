@@ -176,7 +176,7 @@ export default function Home() {
   const [isThesisConfirmed, setIsThesisConfirmed] = useState(false);
 
   // Snapshot.
-  const dashboardRef = useRef<HTMLDivElement>(null);
+  const dashboardRef = useRef<HTMLElement>(null);
   const [isSnapshotting, setIsSnapshotting] = useState(false);
   const [snapshotMessage, setSnapshotMessage] = useState('');
 
@@ -327,6 +327,7 @@ export default function Home() {
     setSnapshotMessage('');
 
     try {
+      // Wait for fonts and the latest React render.
       await document.fonts.ready;
 
       await new Promise<void>((resolve) => {
@@ -335,70 +336,39 @@ export default function Home() {
         });
       });
 
-      const html2canvas = (await import('html2canvas')).default;
+      // Use browser-based rendering for better CSS fidelity.
+      const { toBlob } = await import('html-to-image');
 
-      const width = Math.ceil(
-        Math.max(
-          dashboard.scrollWidth,
-          dashboard.offsetWidth,
-          dashboard.getBoundingClientRect().width,
-        ),
-      );
-
-      const height = Math.ceil(
-        Math.max(
-          dashboard.scrollHeight,
-          dashboard.offsetHeight,
-          dashboard.getBoundingClientRect().height,
-        ),
-      );
-
-      const canvas = await html2canvas(dashboard, {
+      const blob = await toBlob(dashboard, {
+        pixelRatio: 2,
         backgroundColor: '#080b12',
-        scale: 2,
-        width,
-        height,
-        windowWidth: width,
-        windowHeight: height,
-        x: 0,
-        y: 0,
-        scrollX: 0,
-        scrollY: 0,
-        useCORS: true,
-        logging: false,
+        cacheBust: true,
 
-        ignoreElements: (element) => {
-          const htmlElement = element as HTMLElement;
+        // Keep the dashboard clean in the exported image.
+        // Exclude snapshot controls, status messages and the modal.
+        filter: (node) => {
+          if (!(node instanceof Element)) return true;
 
-          return (
-            htmlElement.dataset?.snapshotIgnore === 'true' ||
-            htmlElement.classList?.contains('bt-modal-backdrop')
+          return !node.matches(
+            '[data-snapshot-ignore="true"], .bt-modal-backdrop',
           );
         },
       });
 
-      if (!canvas.width || !canvas.height) {
+      if (!blob || blob.size === 0) {
         throw new Error('The generated snapshot is empty.');
       }
 
-      const blob = await new Promise<Blob>((resolve, reject) => {
-        canvas.toBlob((result) => {
-          if (result) {
-            resolve(result);
-          } else {
-            reject(new Error('Could not create PNG image.'));
-          }
-        }, 'image/png');
-      });
-
-      // Copy PNG to clipboard.
+      // Try copying the PNG to the clipboard.
       if (typeof ClipboardItem !== 'undefined' && navigator.clipboard?.write) {
         try {
           await navigator.clipboard.write([
-            new ClipboardItem({ 'image/png': blob }),
+            new ClipboardItem({
+              'image/png': blob,
+            }),
           ]);
 
-          setSnapshotMessage('Full dashboard copied! Paste with Ctrl+V / ⌘V.');
+          setSnapshotMessage('Full dashboard copied.');
 
           return;
         } catch (clipboardError) {
@@ -409,7 +379,7 @@ export default function Home() {
         }
       }
 
-      // Fallback: download PNG.
+      // Fallback: download the PNG.
       const imageUrl = URL.createObjectURL(blob);
       const link = document.createElement('a');
 
@@ -422,7 +392,9 @@ export default function Home() {
       link.click();
       link.remove();
 
-      window.setTimeout(() => URL.revokeObjectURL(imageUrl), 2000);
+      window.setTimeout(() => {
+        URL.revokeObjectURL(imageUrl);
+      }, 2000);
 
       setSnapshotMessage('Full dashboard downloaded as PNG.');
     } catch (error) {
@@ -545,8 +517,8 @@ export default function Home() {
   }
 
   return (
-    <main className='bt-app'>
-      <div className='bt-shell' ref={dashboardRef}>
+    <main className='bt-app' ref={dashboardRef}>
+      <div className='bt-shell'>
         {/* TOP BAR */}
         <header className='bt-topbar'>
           <a
@@ -623,7 +595,7 @@ export default function Home() {
             </div>
 
             <h1>
-              Backtest <span>dashboard</span>
+              Trade <span>dashboard</span>
             </h1>
 
             <p>

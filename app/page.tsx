@@ -301,6 +301,16 @@ export default function Home() {
     setIsThesisConfirmed(false);
   }
 
+  // Reset ONLY the Trade Thesis fields and its confirmation state.
+  // Directional scores, red flags and customized lists remain untouched.
+  function resetTradeThesis() {
+    setTradeThesis('');
+    setTradeDirection('');
+    setTradeTarget('');
+    setEnvironment('Neutral');
+    setIsThesisConfirmed(false);
+  }
+
   // Confirm the thesis.
   function confirmTradeThesis(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -317,11 +327,19 @@ export default function Home() {
     setSnapshotMessage('');
   }
 
-  // Capture the complete dashboard using html2canvas.
+  // Capture the complete dashboard and copy it ONLY to the clipboard.
+  // There is deliberately no download or file-save fallback.
   async function copySnapshot() {
     const dashboard = dashboardRef.current;
 
     if (!dashboard || isSnapshotting) return;
+
+    if (typeof ClipboardItem === 'undefined' || !navigator.clipboard?.write) {
+      setSnapshotMessage(
+        'Image clipboard copying is not supported in this browser.',
+      );
+      return;
+    }
 
     setIsSnapshotting(true);
     setSnapshotMessage('');
@@ -344,7 +362,6 @@ export default function Home() {
         backgroundColor: '#080b12',
         cacheBust: true,
 
-        // Keep the dashboard clean in the exported image.
         // Exclude snapshot controls, status messages and the modal.
         filter: (node) => {
           if (!(node instanceof Element)) return true;
@@ -359,47 +376,26 @@ export default function Home() {
         throw new Error('The generated snapshot is empty.');
       }
 
-      // Try copying the PNG to the clipboard.
-      if (typeof ClipboardItem !== 'undefined' && navigator.clipboard?.write) {
-        try {
-          await navigator.clipboard.write([
-            new ClipboardItem({
-              'image/png': blob,
-            }),
-          ]);
+      // Copy the PNG directly to the clipboard. Never download it.
+      await navigator.clipboard.write([
+        new ClipboardItem({
+          'image/png': blob,
+        }),
+      ]);
 
-          setSnapshotMessage('Full dashboard copied.');
-
-          return;
-        } catch (clipboardError) {
-          console.warn(
-            'Clipboard unavailable. Downloading PNG instead.',
-            clipboardError,
-          );
-        }
-      }
-
-      // Fallback: download the PNG.
-      const imageUrl = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-
-      link.href = imageUrl;
-      link.download = `tradelab-full-snapshot-${new Date()
-        .toISOString()
-        .slice(0, 10)}.png`;
-
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-
-      window.setTimeout(() => {
-        URL.revokeObjectURL(imageUrl);
-      }, 2000);
-
-      setSnapshotMessage('Full dashboard downloaded as PNG.');
+      setSnapshotMessage('Full dashboard copied to clipboard!');
     } catch (error) {
-      console.error('Snapshot generation failed:', error);
-      setSnapshotMessage('Snapshot failed. Check the browser console.');
+      console.error('Snapshot clipboard copy failed:', error);
+
+      if (error instanceof DOMException && error.name === 'NotAllowedError') {
+        setSnapshotMessage(
+          'Clipboard permission denied. Allow clipboard access and try again.',
+        );
+      } else {
+        setSnapshotMessage(
+          'Could not copy snapshot. Check browser clipboard permissions.',
+        );
+      }
     } finally {
       setIsSnapshotting(false);
     }
@@ -1091,28 +1087,65 @@ export default function Home() {
               )}
             </div>
 
-            {isThesisConfirmed ? (
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'flex-end',
+                gap: '10px',
+                flexWrap: 'wrap',
+              }}
+            >
               <button
                 type='button'
-                className='bt-button bt-thesis-submit is-confirmed'
-                onClick={(event) => {
-                  event.preventDefault();
-                  event.stopPropagation();
-                  reviewTradeThesis();
+                onClick={resetTradeThesis}
+                aria-label='Reset Trade Thesis section'
+                title='Clear only the Trade Thesis fields'
+                style={{
+                  minHeight: '40px',
+                  padding: '10px 13px',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '7px',
+                  border: '1px solid rgba(255, 119, 124, 0.28)',
+                  borderRadius: '8px',
+                  background: 'rgba(255, 119, 124, 0.07)',
+                  color: '#ffadad',
+                  fontSize: '12px',
+                  fontWeight: 600,
+                  lineHeight: 1.2,
+                  whiteSpace: 'nowrap',
+                  cursor: 'pointer',
+                  transition: 'background 0.18s ease, border-color 0.18s ease',
                 }}
               >
-                <span>✎</span> Unlock Thesis
+                <span aria-hidden='true'>↻</span> Reset thesis
               </button>
-            ) : (
-              <button
-                type='submit'
-                form='trade-thesis-form'
-                className='bt-button bt-thesis-submit'
-                disabled={!canConfirmThesis}
-              >
-                Confirm thesis <span>↗</span>
-              </button>
-            )}
+
+              {isThesisConfirmed ? (
+                <button
+                  type='button'
+                  className='bt-button bt-thesis-submit is-confirmed'
+                  onClick={(event) => {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    reviewTradeThesis();
+                  }}
+                >
+                  <span>✎</span> Unlock Thesis
+                </button>
+              ) : (
+                <button
+                  type='submit'
+                  form='trade-thesis-form'
+                  className='bt-button bt-thesis-submit'
+                  disabled={!canConfirmThesis}
+                >
+                  Confirm thesis <span>↗</span>
+                </button>
+              )}
+            </div>
           </div>
         </section>
       </div>
